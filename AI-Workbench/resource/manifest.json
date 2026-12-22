@@ -2,17 +2,17 @@
   "format_version": 2,
   "header": {
     "name": "AI Workbench RP",
-    "description": "Textures for AI Workbench",
+    "description": "Textures for AI Workbench 1.21.51",
     "uuid": "b3f7e5a9-2d84-4c0b-a026-9f1c3e7d5201",
     "version": [
       1,
       0,
-      0
+      1
     ],
     "min_engine_version": [
       1,
       21,
-      90
+      50
     ]
   },
   "modules": [
@@ -22,7 +22,7 @@
       "version": [
         1,
         0,
-        0
+        1
       ]
     }
   ]
