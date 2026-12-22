@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "AI Workbench BP",
+    "description": "Local item-combination workbench prototype",
+    "uuid": "a2f6d4e8-1c73-4b9a-9e15-8f0b2d6c4101",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "a2f6d4e8-1c73-4b9a-9e15-8f0b2d6c4102",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "a2f6d4e8-1c73-4b9a-9e15-8f0b2d6c4103",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "b3f7e5a9-2d84-4c0b-a026-9f1c3e7d5201",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
