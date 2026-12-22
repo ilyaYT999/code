@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.80",
+  "format_version": "1.21.50",
   "minecraft:block": {
     "description": {
       "identifier": "ai:ai_workbench",
@@ -21,10 +21,7 @@
           "texture": "ai_workbench",
           "render_method": "opaque"
         }
-      },
-      "minecraft:custom_components": [
-        "ai:workbench_interact"
-      ]
+      }
     }
   }
 }
