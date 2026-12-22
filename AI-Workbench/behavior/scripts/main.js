@@ -1,11 +1,11 @@
-import { world, system, ItemStack } from "@minecraft/server";
-import { ModalFormData, ActionFormData } from "@minecraft/server-ui";
+import { world, ItemStack } from "@minecraft/server";
+import { ModalFormData } from "@minecraft/server-ui";
 
 const ITEM_OPTIONS = [
   ["Diamond", "minecraft:diamond"], ["Emerald", "minecraft:emerald"],
   ["Gold Ingot", "minecraft:gold_ingot"], ["Iron Ingot", "minecraft:iron_ingot"],
   ["Copper Ingot", "minecraft:copper_ingot"], ["Netherite Ingot", "minecraft:netherite_ingot"],
-  ["Stick", "minecraft:stick"], ["Stick Bundle", "minecraft:bamboo"],
+  ["Stick", "minecraft:stick"], ["Bamboo", "minecraft:bamboo"],
   ["Oak Log", "minecraft:oak_log"], ["Oak Planks", "minecraft:oak_planks"],
   ["Stone", "minecraft:stone"], ["Cobblestone", "minecraft:cobblestone"],
   ["Obsidian", "minecraft:obsidian"], ["Flint", "minecraft:flint"],
@@ -44,21 +44,22 @@ const RECIPES = new Map([
   ["minecraft:iron_ingot|minecraft:flint", { id:"minecraft:flint_and_steel", name:"Flint and Steel" }],
   ["minecraft:paper|minecraft:leather", { id:"minecraft:book", name:"Book" }],
   ["minecraft:leather|minecraft:paper", { id:"minecraft:book", name:"Book" }],
-  ["minecraft:quartz|minecraft:glass", { id:"minecraft:daylight_detector", name:"Light Sensor" }],
-  ["minecraft:glass|minecraft:quartz", { id:"minecraft:daylight_detector", name:"Light Sensor" }],
+  ["minecraft:quartz|minecraft:glass", { id:"minecraft:daylight_detector", name:"Daylight Detector" }],
+  ["minecraft:glass|minecraft:quartz", { id:"minecraft:daylight_detector", name:"Daylight Detector" }],
   ["minecraft:obsidian|minecraft:diamond", { id:"minecraft:enchanting_table", name:"Enchantment Table" }],
   ["minecraft:diamond|minecraft:obsidian", { id:"minecraft:enchanting_table", name:"Enchantment Table" }]
 ]);
 
 function displayName(id) {
-  return ITEM_OPTIONS.find((entry) => entry[1] === id)?.[0] ?? id.replace("minecraft:", "").replaceAll("_", " ");
+  const match = ITEM_OPTIONS.find((entry) => entry[1] === id);
+  return match ? match[0] : id.replace("minecraft:", "").replace(/_/g, " ");
 }
 
 async function openWorkbench(player) {
   const form = new ModalFormData()
-    .title("§bAI Workbench")
-    .dropdown("First item", ITEM_OPTIONS.map((x) => x[0]), { defaultValueIndex: 0 })
-    .dropdown("Second item", ITEM_OPTIONS.map((x) => x[0]), { defaultValueIndex: 1 });
+    .title("AI Workbench")
+    .dropdown("First item", ITEM_OPTIONS.map((x) => x[0]), 0)
+    .dropdown("Second item", ITEM_OPTIONS.map((x) => x[0]), 1);
 
   const response = await form.show(player);
   if (response.canceled || !response.formValues) return;
@@ -67,8 +68,7 @@ async function openWorkbench(player) {
   const second = ITEM_OPTIONS[Number(response.formValues[1])];
   if (!first || !second) return;
 
-  const key = first[1] + "|" + second[1];
-  const recipe = RECIPES.get(key);
+  const recipe = RECIPES.get(first[1] + "|" + second[1]);
   let output;
 
   try {
@@ -77,39 +77,29 @@ async function openWorkbench(player) {
       player.sendMessage("§aCombination found: §f" + recipe.name);
     } else {
       output = new ItemStack("ai:crafted_artifact", 1);
-      output.nameTag = "§d" + displayName(first[1]) + " + " + displayName(second[1]);
+      output.nameTag = displayName(first[1]) + " + " + displayName(second[1]);
       output.setLore([
-        "§7Created in the AI Workbench",
-        "§8First: " + displayName(first[1]),
-        "§8Second: " + displayName(second[1]),
-        "§7A new combination to discover."
+        "Created in the AI Workbench",
+        "First: " + displayName(first[1]),
+        "Second: " + displayName(second[1]),
+        "A new combination to discover."
       ]);
       player.sendMessage("§dNo vanilla recipe found — a custom artifact was created!");
     }
 
-    const inventory = player.getComponent("minecraft:inventory")?.container;
-    if (!inventory) {
-      player.sendMessage("§cCould not access your inventory.");
-      return;
-    }
+    const inventory = player.getComponent("minecraft:inventory").container;
     const leftover = inventory.addItem(output);
     if (leftover) player.dimension.spawnItem(leftover, player.location);
     player.sendMessage("§eYour input items were not consumed.");
   } catch (error) {
-    player.sendMessage("§cCould not create that result. Check the Script API version.");
+    player.sendMessage("§cCould not create that result. Check the pack setup.");
     console.warn("AI Workbench error: " + error);
   }
 }
 
-system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
-  blockComponentRegistry.registerCustomComponent("ai:workbench_interact", {
-    onPlayerInteract(event) {
-      const player = event.player;
-      if (player) system.run(() => openWorkbench(player));
-    }
-  });
-});
-
-world.afterEvents.worldLoad.subscribe(() => {
-  world.sendMessage("§bAI Workbench loaded. Place the workbench block and interact with it.");
+// This event approach avoids the newer custom block component registry,
+// which is not available in the 1.21.51 target API.
+world.afterEvents.playerInteractWithBlock.subscribe((event) => {
+  if (event.block.typeId !== "ai:ai_workbench") return;
+  openWorkbench(event.player);
 });
